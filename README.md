@@ -102,5 +102,4 @@ Nếu bước build Docker bị lỗi tại Maven (do xung đột code Java):
 3.  **Sửa lỗi**: Tìm dòng `[ERROR]` và sửa code tương ứng.
 4.  **Cập nhật hệ thống**: Quay lại thư mục gốc và chạy lại lệnh Docker Compose.
 
----
-*Dự án phục vụ cho Đề tài Luận văn tốt nghiệp - Chuyên ngành Mạng máy tính.*
+
