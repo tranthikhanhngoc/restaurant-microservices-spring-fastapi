@@ -1,0 +1,8 @@
+spring:
+  data:
+    mongodb:
+      uri: ${MONGODB_URI_CHATSOCKET}
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-server:8761/eureka/

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <!-- Khai báo phiên bản chuẩn của Project Object Model -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 
+        Kế thừa Spring Boot Parent:
+        - Quản lý version thư viện
+        - Giảm xung đột dependency
+        - Cấu hình mặc định cho Maven plugin
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.1</version>
+        <relativePath/> 
+    </parent>
+
+    <!-- Thông tin cơ bản về project -->
+    <groupId>com.example</groupId>
+    <artifactId>apigateway</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>apigateway</name>
+
+    <properties>
+        <!-- Sử dụng Java 17 -->
+        <java.version>17</java.version>
+
+        <!-- Version Spring Cloud (có Gateway + Eureka Client) -->
+        <spring-cloud.version>2024.0.0</spring-cloud.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- 
+            Spring Cloud Gateway
+            - Làm API Gateway cho hệ thống
+            - Nhận request từ client và chuyển đến service tương ứng
+            - Hỗ trợ filter, routing, rate-limit, auth...
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+
+        <!-- 
+            Eureka Client
+            - Giúp Gateway đăng ký vào Eureka Server
+            - Lấy danh sách service (Service Discovery)
+            - Tự động đọc IP/Port của các microservice
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+        </dependency>
+
+        <!-- 
+            Thư viện test mặc định của Spring Boot 
+            (JUnit, Mockito, AssertJ...)
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 
+            Spring Boot Actuator
+            - Cung cấp endpoint /actuator/health cho healthcheck
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+    </dependencies>
+
+    <!-- 
+        Quản lý phiên bản dependency Spring Cloud
+        Giúp các dependency của Spring Cloud đồng bộ version
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+
+            <!-- 
+                Plugin build Spring Boot:
+                - Tạo file jar chạy được
+                - Hỗ trợ repackage jar (Spring Boot fat-jar)
+            -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+        </plugins>
+    </build>
+</project>

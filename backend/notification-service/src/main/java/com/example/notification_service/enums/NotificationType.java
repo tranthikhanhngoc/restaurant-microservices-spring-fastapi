@@ -1,0 +1,14 @@
+package com.example.notification_service.enums;
+
+public enum NotificationType {
+    SHIFT_ASSIGNED,
+    RESERVATION_CREATED,
+    ORDER_CREATED,
+    ORDER_UPDATED,
+    ORDER_READY,
+    RESERVATION_CANCELLED,
+    ORDER_CANCELLED,
+    SHIPPER_ACCEPTED,
+    SHIPPER_ARRIVED,
+    SHIFT_CANCEL_APPROVAL_REQUEST
+}

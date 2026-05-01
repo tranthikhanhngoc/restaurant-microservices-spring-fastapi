@@ -1,0 +1,405 @@
+version: '3.8'
+# Chạy app local (dev / test) với Docker Compose
+# Bao gồm MongoDB, Redis, Eureka Discovery Server, API Gateway, và các microservices
+services:
+
+  # ============================================
+  # Redis - Session và Cart management cho Order Service
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - microservices-net
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # ============================================
+  # Kafka KRaft - Message Broker (không cần Zookeeper)
+  # ============================================
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "9094:9094"
+    environment:
+      # KRaft settings
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - CLUSTER_ID=MkU3OEVBNTcw
+      # Listeners
+      - KAFKA_LISTENERS=PLAINTEXT://:29092,CONTROLLER://:9093,EXTERNAL://0.0.0.0:9092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:29092,EXTERNAL://localhost:9092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      # Auto create topics
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+    volumes:
+      - kafka_data:/bitnami/kafka
+    networks:
+      - microservices-net
+    healthcheck:
+      test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # ============================================
+  # Discovery Server - Eureka Server (Khởi động đầu tiên)
+  # ============================================
+  discovery-server:
+    build:
+      context: ./backend/discovery-server
+      dockerfile: Dockerfile
+    container_name: discovery-server
+    ports:
+      - "8762:8761"
+    networks:
+      - microservices-net
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8761/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ============================================
+  # Auth Service - Dịch vụ xác thực
+  # ============================================
+  auth-service:
+    build:
+      context: ./backend/auth-service # Gọi Dockerfile từ thư mục auth-service để build image
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "8011:8011" # Mở cổng 8011 cho dịch vụ xác thực
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker # Sử dụng profile 'docker' cho cấu hình
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net # Kết nối dịch vụ với mạng microservices-net
+
+  # ============================================
+  # HR Service - Dịch vụ nhân sự
+  # ============================================
+  hr-service:
+    build:
+      context: ./backend/hr-service # Gọi Dockerfile từ thư mục hr-service để build image
+      dockerfile: Dockerfile
+    container_name: hr-service
+    ports:
+      - "8012:8012" # Mở cổng 8012 cho dịch vụ nhân sự
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker # Sử dụng profile 'docker' cho cấu hình
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net # Kết nối dịch vụ với mạng microservices-net
+
+  # ============================================
+  # Table Service - Dịch vụ quản lý bàn
+  # ============================================
+  table-service:
+    build:
+      context: ./backend/table-service
+      dockerfile: Dockerfile
+    container_name: table-service
+    ports:
+      - "8017:8017"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ============================================
+  # ChatSocket Service - Dịch vụ chat realtime
+  # ============================================
+  chatsocket-service:
+    build:
+      context: ./backend/chatsocket-service
+      dockerfile: Dockerfile
+    container_name: chatsocket-service
+    ports:
+      - "8021:8021"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ============================================
+  # Menu Service - Dịch vụ quản lý thực đơn
+  # ============================================
+  menu-service:
+    build:
+      context: ./backend/menu-service
+      dockerfile: Dockerfile
+    container_name: menu-service
+    ports:
+      - "8013:8013"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ============================================
+  # Menu Service - Dịch vụ quản lý thực đơn
+  # ============================================
+  reservation-service:
+    build:
+      context: ./backend/reservation-service
+      dockerfile: Dockerfile
+    container_name: reservation-service
+    ports:
+      - "8014:8014"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ============================================
+  # Menu Service - Dịch vụ quản lý thực đơn
+  # ============================================
+  review-service:
+    build:
+      context: ./backend/review-service
+      dockerfile: Dockerfile
+    container_name: review-service
+    ports:
+      - "8016:8016"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ============================================
+  # Payment Service - Dịch vụ thanh toán
+  # ============================================
+  payment-service:
+    build:
+      context: ./backend/payment-service
+      dockerfile: Dockerfile
+    container_name: payment-service
+    ports:
+      - "8019:8019"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ============================================
+  # Shipping Service - Dịch vụ vận chuyển (với Kafka)
+  # ============================================
+  shipping-service:
+    build:
+      context: ./backend/shipping-service
+      dockerfile: Dockerfile
+    container_name: shipping-service
+    ports:
+      - "8020:8020"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ============================================
+  # Order Service - Dịch vụ đơn hàng (với Redis + Kafka)
+  # ============================================
+  order-service:
+    build:
+      context: ./backend/order-service
+      dockerfile: Dockerfile
+    container_name: order-service
+    ports:
+      - "8018:8018"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+  # ============================================
+  # News Service - Dịch vụ tin tức và slider
+  # ============================================
+  news-service:
+    build:
+      context: ./backend/news-service
+      dockerfile: Dockerfile
+    container_name: news-service
+    ports:
+      - "8023:8023"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+  # ============================================
+  # Chatbot Service - AI RAG Pipeline (FastAPI Python, port 8022)
+  # ============================================
+  chatbot-service:
+    build:
+      context: ./backend/chatbot-service
+      dockerfile: Dockerfile
+    container_name: chatbot-service
+    ports:
+      - "8022:8022"
+    env_file:
+      - ./backend/chatbot-service/.env
+    environment:
+      - SERVICE_HOST=0.0.0.0
+      - SERVICE_PORT=8022
+      - EUREKA_ENABLED=true
+      - EUREKA_SERVER=http://discovery-server:8761/eureka
+      - INSTANCE_HOST=chatbot-service
+    volumes:
+      - chatbot_model_cache:/chatbot-service/model_cache
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+
+  # ============================================
+  # Notification Service - Dịch vụ thông báo (với Kafka + Email)
+  # ============================================
+  notification-service:
+    build:
+      context: ./backend/notification-service
+      dockerfile: Dockerfile
+    container_name: notification-service
+    ports:
+      - "8015:8015"
+    env_file:
+      - ./backend/notification-service/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      kafka:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  # ============================================
+  # API Gateway - Cổng API 
+  # ============================================
+  api-gateway:
+    build:
+      context: ./backend/apigateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./backend/.env
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - microservices-net
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+  
+
+# ============================================
+# Networks
+# ============================================
+networks:
+  microservices-net:
+    driver: bridge
+
+# ============================================
+# Volumes
+# ============================================
+volumes:
+  redis_data:
+  kafka_data:
+  chatbot_model_cache:
+
+

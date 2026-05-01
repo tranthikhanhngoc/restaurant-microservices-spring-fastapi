@@ -1,0 +1,7 @@
+# --- Docker Environment Configuration ---
+# Ghi đè các cấu hình localhost để chạy trong Docker network
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-server:8761/eureka/

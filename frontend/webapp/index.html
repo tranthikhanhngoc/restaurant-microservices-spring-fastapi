@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https: wss: data: blob:; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://*.clerk.accounts.dev https://*.clerk.com https://maps.googleapis.com https://maps.gstatic.com; worker-src 'self' blob:; connect-src 'self' https://api.ngoccreative.com https://*.clerk.accounts.dev https://*.clerk.com wss://api.ngoccreative.com https://nominatim.openstreetmap.org https://maps.googleapis.com https://clerk-telemetry.com; frame-src 'self' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://*.clerk.com; img-src 'self' https: data: blob:;"
+    />
+
+    <title>Certified flavor</title>
+    <style>
+        /* Mặc định z-index của pac-container đôi khi bị thấp hơn layout */
+        .pac-container {
+            z-index: 100000 !important;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            font-family: 'Inter', sans-serif;
+            border: 1px solid #f3f4f6;
+            margin-top: 4px;
+        }
+        .pac-item {
+            padding: 10px;
+            cursor: pointer;
+        }
+        .pac-item:hover {
+            background-color: #fef2f2 !important; /* Tailwind red-50 */
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

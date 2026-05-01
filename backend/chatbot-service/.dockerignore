@@ -1,0 +1,32 @@
+# ============================================
+# .dockerignore – chatbot-service
+# Loại bỏ các file không cần thiết khỏi Docker image
+# ============================================
+
+# Training pipeline (chỉ dùng trên Colab, không cần trong production)
+train/notebooks/
+train/src/
+train/requirements.txt
+train/artifacts/
+train/README.md
+
+# Cache Python
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Môi trường development
+.env
+.env.example
+*.log
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+
+# model_cache (sẽ được mount qua Docker volume)
+model_cache/

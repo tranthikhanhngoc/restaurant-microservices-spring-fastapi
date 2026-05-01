@@ -1,0 +1,47 @@
+[
+  {
+    "title": "Tinh Hoa Ẩm Thực Việt",
+    "description": "Khám phá hành trình ẩm thực đặc sắc với những món khai vị được chế biến từ nguyên liệu tươi ngon nhất, mang đến trải nghiệm đầu bữa ăn hoàn hảo và đáng nhớ.",
+    "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80",
+    "redirectUrl": "STARTERS",
+    "authorId": "admin",
+    "isActive": true,
+    "orderIndex": 0
+  },
+  {
+    "title": "Món Chính Đặc Biệt",
+    "description": "Thưởng thức sự kết hợp hoàn hảo giữa hương vị truyền thống và kỹ thuật nấu ăn hiện đại. Mỗi món chính là một tác phẩm nghệ thuật ẩm thực được bếp trưởng chắt lọc tinh tế.",
+    "imageUrl": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80",
+    "redirectUrl": "MAIN COURSES",
+    "authorId": "admin",
+    "isActive": true,
+    "orderIndex": 1
+  },
+  {
+    "title": "Pizza Thủ Công Cao Cấp",
+    "description": "Những chiếc pizza được làm thủ công với đế bánh ủ men tự nhiên 48 giờ, sốt cà chua tươi và nguyên liệu nhập khẩu cao cấp từ Ý. Hương vị đích thực của Napoli ngay tại Việt Nam.",
+    "imageUrl": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80",
+    "redirectUrl": "PIZZAS",
+    "authorId": "admin",
+    "isActive": true,
+    "orderIndex": 2
+  },
+  {
+    "title": "Tráng Miệng Ngọt Ngào",
+    "description": "Kết thúc bữa ăn bằng những chiếc bánh ngọt quyến rũ được tạo ra bởi đội ngũ Pastry Chef tài năng. Từ Crème Brûlée đến Tiramisu, mỗi dessert là một niềm vui thuần khiết.",
+    "imageUrl": "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=1200&q=80",
+    "redirectUrl": "DESSERTS",
+    "authorId": "admin",
+    "isActive": true,
+    "orderIndex": 3
+  },
+  {
+    "title": "Cocktail Nghệ Thuật",
+    "description": "Bộ sưu tập cocktail thủ công độc đáo được pha chế bởi các Mixologist chuyên nghiệp. Từ classic đến signature cocktail, mỗi ly đều kể một câu chuyện riêng qua hương vị đặc trưng.",
+    "imageUrl": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1200&q=80",
+    "redirectUrl": "COCKTAILS",
+    "authorId": "admin",
+    "isActive": true,
+    "orderIndex": 4
+  }
+]

@@ -1,0 +1,244 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # CORS Configuration - được quản lý bởi CorsConfig.java bean (đọc từ CORS_ALLOWED_ORIGINS env var)
+      # Default filters for all routes
+      # DedupeResponseHeader: Đây là một bộ lọc rất quan trọng khi làm 
+      # việc với CORS. Nó đảm bảo rằng các Header liên quan đến CORS (Access-Control-...) 
+      # không bị lặp lại hai lần (một lần từ microservice và một lần từ gateway),
+      #  giúp tránh lỗi "Multiple CORS header" ở phía trình duyệt. RETAIN_FIRST nghĩa
+      #  là nếu có trùng thì giữ lại cái đầu tiên.
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin Access-Control-Allow-Methods Access-Control-Allow-Headers, RETAIN_FIRST
+      routes:
+        # Định tuyến Authservice: 8011
+        - id: authservice
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+        - id: auth-webhook
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/webhooks/**
+        # User profile endpoints (GET /me, PUT /profile, etc.)
+        - id: auth-users
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/users/**
+
+        # Định tuyến HR & Shift Service: 8012
+        - id: hr-service
+          uri: lb://hr-service
+          predicates:
+            - Path=/api/hr-shifts/**
+          
+
+        - id: menu-service
+          uri: lb://menu-service
+          predicates:
+            - Path=/api/menus/**
+
+        - id: chatsocket-service-ws
+          uri: lb://chatsocket-service
+          predicates:
+            - Path=/ws/**
+
+        - id: chatsocket-service-api
+          uri: lb://chatsocket-service
+          predicates:
+            - Path=/api/chatsocket/**
+        
+        # Định tuyến Review Service: 8016
+        - id: review-service
+          uri: lb://review-service
+          predicates:
+            - Path=/api/reviews/**
+
+        # Định tuyến Notification Service: 8015
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+
+        - id: notification-service-ws
+          uri: lb://notification-service
+          predicates:
+            - Path=/ws-notifications/**
+
+        - id: auth-webhook
+          uri: lb://auth-service
+          predicates:
+            - Path=/webhooks/clerk/**
+
+        # Định tuyến News Service: 8088
+        - id: news-service
+          uri: lb://news-service
+          predicates:
+            - Path=/api/news/**
+
+        # Định tuyến Table Service: 8017
+        - id: table-service
+          uri: lb://table-service
+          predicates:
+            - Path=/api/tables/**
+
+        # Định tuyến Payment Service: 8019
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payments/**
+
+        # Định tuyến Order Service: 8018
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+        - id: report-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/reports/**
+
+        # Order Service WebSocket
+        - id: order-service-ws
+          uri: lb://order-service
+          predicates:
+            - Path=/ws/orders/**
+
+        # Định tuyến Shipping Service: 8020
+        - id: shipping-service
+          uri: lb://shipping-service
+          predicates:
+            - Path=/api/shipping/**
+
+        # Shipping Service WebSocket (GPS Tracking)
+        - id: shipping-service-ws
+          uri: lb://shipping-service
+          predicates:
+            - Path=/ws/shipping/**
+
+        # Định tuyến Chatbot Service: 8022 (FastAPI Python)
+        - id: chatbot-service
+          uri: lb://chatbot-service
+          predicates:
+            - Path=/api/chatbot/**
+
+        # Swagger UI của Chatbot Service
+        - id: chatbot-swagger-ui
+          uri: lb://chatbot-service
+          predicates:
+            - Path=/chatbot/docs, /chatbot/openapi.json
+          filters:
+            - RewritePath=/chatbot/(?<segment>.*), /${segment}
+
+        # ============================================
+        # Swagger UI Routes - Auth Service
+        # ============================================
+        - id: auth-swagger-ui
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/swagger-ui/**
+          filters:
+            - RewritePath=/auth/swagger-ui/(?<segment>.*), /swagger-ui/${segment}
+
+        - id: auth-api-docs
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/v3/api-docs/**
+          filters:
+            - RewritePath=/auth/v3/api-docs/(?<segment>.*), /v3/api-docs/${segment}
+
+        - id: auth-api-docs-root
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/v3/api-docs
+          filters:
+            - RewritePath=/auth/v3/api-docs, /v3/api-docs
+
+        # ============================================
+        # Swagger UI Routes - Table Service
+        # ============================================
+        - id: table-swagger-ui
+          uri: lb://table-service
+          predicates:
+            - Path=/tables/swagger-ui/**
+          filters:
+            - RewritePath=/tables/swagger-ui/(?<segment>.*), /swagger-ui/${segment}
+
+        - id: table-api-docs
+          uri: lb://table-service
+          predicates:
+            - Path=/tables/v3/api-docs/**
+          filters:
+            - RewritePath=/tables/v3/api-docs/(?<segment>.*), /v3/api-docs/${segment}
+
+        - id: table-api-docs-root
+          uri: lb://table-service
+          predicates:
+            - Path=/tables/v3/api-docs
+          filters:
+            - RewritePath=/tables/v3/api-docs, /v3/api-docs
+
+        # ============================================
+        # Reservation Service Routes
+        # ============================================
+        - id: reservation-service
+          uri: lb://reservation-service
+          predicates:
+            - Path=/api/reservations/**
+
+        - id: reservation-swagger-ui
+          uri: lb://reservation-service
+          predicates:
+            - Path=/reservations/swagger-ui/**
+          filters:
+            - RewritePath=/reservations/swagger-ui/(?<segment>.*), /swagger-ui/${segment}
+
+        - id: reservation-api-docs
+          uri: lb://reservation-service
+          predicates:
+            - Path=/reservations/v3/api-docs/**
+          filters:
+            - RewritePath=/reservations/v3/api-docs/(?<segment>.*), /v3/api-docs/${segment}
+
+        - id: reservation-api-docs-root
+          uri: lb://reservation-service
+          predicates:
+            - Path=/reservations/v3/api-docs
+          filters:
+            - RewritePath=/reservations/v3/api-docs, /v3/api-docs
+
+        # ============================================
+        # Swagger UI Routes - Review Service
+        # ============================================
+        - id: review-swagger-ui
+          uri: lb://review-service
+          predicates:
+            - Path=/reviews/swagger-ui/**
+          filters:
+            - RewritePath=/reviews/swagger-ui/(?<segment>.*), /swagger-ui/${segment}
+
+        - id: review-api-docs
+          uri: lb://review-service
+          predicates:
+            - Path=/reviews/v3/api-docs/**
+          filters:
+            - RewritePath=/reviews/v3/api-docs/(?<segment>.*), /v3/api-docs/${segment}
+
+        - id: review-api-docs-root
+          uri: lb://review-service
+          predicates:
+            - Path=/reviews/v3/api-docs
+          filters:
+            - RewritePath=/reviews/v3/api-docs, /v3/api-docs
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
