@@ -1,21 +1,21 @@
-# 🍽️ Hệ Thống Quản Lý Nhà Hàng Thông Minh (Smart Restaurant Management)
+#  Hệ Thống Quản Lý Nhà Hàng Thông Minh (Smart Restaurant Management)
 
 Dự án là một hệ sinh thái quản lý nhà hàng hiện đại, được xây dựng trên kiến trúc **Microservices** mạnh mẽ, tích hợp **AI Chatbot** thông minh và hệ thống xử lý dữ liệu thời gian thực.
 
 ---
 
-## 🚀 Giới thiệu
+##  Giới thiệu
 Hệ thống cung cấp giải pháp toàn diện cho việc vận hành nhà hàng, từ khâu đặt bàn, gọi món, thanh toán cho đến quản lý nhân sự và báo cáo doanh thu. Điểm nhấn của dự án là khả năng tích hợp **AI (RAG Pipeline)** để hỗ trợ người dùng tra cứu thông tin và tối ưu hóa quy trình vận hành tự động.
 
-## 🛠️ Công nghệ & Kiến trúc
+##  Công nghệ & Kiến trúc
 
-### 🧬 Kiến trúc hệ thống
+###  Kiến trúc hệ thống
 *   **Microservices Architecture**: Các dịch vụ được module hóa độc lập, giúp hệ thống linh hoạt và dễ dàng mở rộng.
 *   **Event-Driven Design**: Sử dụng **Apache Kafka** làm xương sống để truyền tin và đồng bộ hóa trạng thái giữa các service (Order, Payment, Shipping...).
 *   **API Gateway**: Điểm đầu vào duy nhất cho mọi yêu cầu từ Client, xử lý routing và bảo mật.
 *   **Service Discovery**: Sử dụng **Netflix Eureka** để quản lý và định danh các instance của microservices.
 
-### 💻 Stack công nghệ
+###  Stack công nghệ
 *   **Backend**: 
     *   Java 17, Spring Boot 3, Spring Cloud (Gateway, Eureka).
     *   Python (FastAPI) chuyên dụng cho dịch vụ AI Chatbot.
@@ -34,26 +34,26 @@ Hệ thống cung cấp giải pháp toàn diện cho việc vận hành nhà h�
 
 ---
 
-## ✨ Tính năng nổi bật
+##  Tính năng nổi bật
 
-### 🤖 Trợ lý ảo AI thông minh
+###  Trợ lý ảo AI thông minh
 *   **RAG (Retrieval-Augmented Generation)**: Chatbot có khả năng "đọc" menu và quy định nhà hàng để tư vấn chính xác.
 *   **Tương tác thời gian thực**: Hỗ trợ khách hàng kiểm tra trạng thái đơn hàng hoặc đặt bàn trực tiếp qua hội thoại.
 *   **Entity Extraction**: Tự động nhận diện ý định và trích xuất thông tin từ ngôn ngữ tự nhiên.
 
-### 🏢 Hệ thống quản lý đa vai trò (Staff Dashboard)
+###  Hệ thống quản lý đa vai trò (Staff Dashboard)
 *   **Admin**: Quản trị tổng thể, cấu hình hệ thống và xem báo cáo tài chính chuyên sâu.
 *   **Receptionist (Lễ tân)**: Quản lý sơ đồ bàn trực quan, đặt lịch và đón khách.
 *   **Chef (Bếp)**: Theo dõi danh sách món cần chế biến theo thời gian thực (Real-time Order Processing).
 *   **Waiter (Phục vụ)**: Gọi món nhanh tại bàn qua thiết bị di động, theo dõi tiến độ bếp.
 *   **Shipper**: Tiếp nhận đơn hàng online và cập nhật trạng thái giao hàng.
 
-### 💳 Trải nghiệm khách hàng tối ưu
+###  Trải nghiệm khách hàng tối ưu
 *   Giao diện hiện đại, responsive hoàn toàn trên mọi thiết bị.
 *   Hệ thống thông báo đẩy (Real-time Notifications) cho mọi thay đổi trạng thái đơn hàng.
 *   Đánh giá món ăn, xem tin tức khuyến mãi và quản lý lịch sử giao dịch.
 
-## ⚙️ Hướng dẫn cài đặt & Chạy dự án
+##  Hướng dẫn cài đặt & Chạy dự án
 
 ### 1. Yêu cầu hệ thống
 *   **Docker & Docker Desktop** (Khuyên dùng).
@@ -88,7 +88,7 @@ npm run dev
 
 ---
 
-## 🛠️ Hướng dẫn Debug cho Developer
+##  Hướng dẫn Debug cho Developer
 
 Nếu bước build Docker bị lỗi tại Maven (do xung đột code Java):
 
